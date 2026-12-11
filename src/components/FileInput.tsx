@@ -164,14 +164,14 @@ export function FileInput({
       </label>
 
       {typeWarning && (
-        <p role="alert" className="font-inter text-sm text-red-700">
+        <p role="alert" className="font-inter text-sm text-destructive">
           Apenas imagens JPG, JPEG, PNG, SVG ou WEBP são aceitas. Os outros
           arquivos foram ignorados.
         </p>
       )}
 
       {limitWarning && maxFiles !== undefined && (
-        <p role="alert" className="font-inter text-sm text-red-700">
+        <p role="alert" className="font-inter text-sm text-destructive">
           Você pode enviar até {maxFiles} imagens por vez. As imagens
           excedentes não foram adicionadas.
         </p>
@@ -201,7 +201,7 @@ export function FileInput({
                 onClick={() => removeImage(index)}
                 disabled={disabled}
                 aria-label={`Remover ${image.file.name}`}
-                className="shrink-0 p-2 text-muted-foreground transition-colors hover:text-red-700 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+                className="shrink-0 p-2 text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <svg
                   aria-hidden="true"

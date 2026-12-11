@@ -28,6 +28,7 @@ jobs:
         run: npm run build
         env:
           VITE_ARCHIVE_URL: ${{ vars.VITE_ARCHIVE_URL }}
+          VITE_RSVP_URL: ${{ vars.VITE_RSVP_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

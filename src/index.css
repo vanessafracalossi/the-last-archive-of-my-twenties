@@ -10,6 +10,7 @@
   --container-prose: 27rem;
   --color-primary: oklch(42% 0.13 255);
   --color-primary-foreground: oklch(0.93 0.012 85);
+  --color-destructive: #a0523d;
 }
 
 @layer base {

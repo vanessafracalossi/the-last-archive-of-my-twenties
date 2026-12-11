@@ -129,7 +129,7 @@ export function DonationForm() {
           className={`flex flex-col gap-2 border-l-2 p-4 ${
             feedback.type === 'success'
               ? 'border-primary bg-primary/5 text-primary'
-              : 'border-red-700 bg-red-700/5 text-red-700'
+              : 'border-destructive bg-destructive/5 text-destructive'
           }`}
         >
           <span className="uppercase tracking-widest font-medium text-sm">
