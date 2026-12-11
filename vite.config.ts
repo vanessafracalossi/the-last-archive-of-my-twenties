@@ -4,5 +4,6 @@ import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
+  base: '/the-last-archive-of-my-twenties/',
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
 })
