@@ -1,9 +1,13 @@
 const ARCHIVE_URL = import.meta.env.VITE_ARCHIVE_URL
 
+export type DonationImage = {
+  file: File
+  title: string
+}
+
 type Donation = {
   donor: string
-  title: string
-  files: File[]
+  images: DonationImage[]
 }
 
 type DonationResponse = {
@@ -33,17 +37,17 @@ function toBase64(file: File): Promise<string> {
 
 export async function sendDonation({
   donor,
-  title,
-  files,
+  images,
 }: Donation): Promise<DonationResponse> {
   if (!ARCHIVE_URL) {
     throw new Error('URL do acervo não configurada.')
   }
 
-  const images = await Promise.all(
-    files.map(async (file) => ({
+  const files = await Promise.all(
+    images.map(async ({ file, title }) => ({
       name: file.name,
       type: file.type,
+      title,
       base64: await toBase64(file),
     })),
   )
@@ -55,8 +59,7 @@ export async function sendDonation({
     },
     body: JSON.stringify({
       donor,
-      title,
-      files: images,
+      files,
     }),
   })
 

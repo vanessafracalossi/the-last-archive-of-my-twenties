@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { FileInput } from './FileInput'
 import { sendDonation } from '../services/archive.service'
+import type { DonationImage } from '../services/archive.service'
 
 type Feedback = {
   type: 'success' | 'error'
@@ -10,24 +11,22 @@ type Feedback = {
 
 export function DonationForm() {
   const [donor, setDonor] = useState('')
-  const [title, setTitle] = useState('')
-  const [files, setFiles] = useState<File[]>([])
+  const [images, setImages] = useState<DonationImage[]>([])
   const [loading, setLoading] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
 
   const validForm =
     donor.trim() !== '' &&
-    files.length > 0
+    images.length > 0
 
-  function handleFilesChange(selectedFiles: File[]) {
+  function handleImagesChange(nextImages: DonationImage[]) {
     setFeedback(null)
-    setFiles(selectedFiles)
+    setImages(nextImages)
   }
 
   function resetForm() {
     setDonor('')
-    setTitle('')
-    setFiles([])
+    setImages([])
   }
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
@@ -41,8 +40,10 @@ export function DonationForm() {
     try {
       await sendDonation({
         donor: donor.trim(),
-        title: title.trim(),
-        files,
+        images: images.map(({ file, title }) => ({
+          file,
+          title: title.trim(),
+        })),
       })
 
       resetForm()
@@ -96,30 +97,11 @@ export function DonationForm() {
         />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label
-          htmlFor="artwork-title"
-          className="uppercase tracking-widest font-medium"
-        >
-          Nome da obra (opcional)
-        </label>
-
-        <input
-          id="artwork-title"
-          type="text"
-          placeholder="Nome da obra"
-          className="w-full border-b py-3 focus:outline-none focus:border-primary text-lg font-inter disabled:opacity-60"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          disabled={loading}
-        />
-      </div>
-
       <FileInput
         name="images"
-        files={files}
+        images={images}
         maxFiles={5}
-        onChange={handleFilesChange}
+        onChange={handleImagesChange}
         disabled={loading}
       />
 

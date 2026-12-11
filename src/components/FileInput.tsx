@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
+import type { DonationImage } from '../services/archive.service'
 
 const ACCEPTED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.svg', '.webp']
 const ACCEPTED_TYPES = [
@@ -18,49 +19,64 @@ function isAcceptedFile(file: File) {
   )
 }
 
-type Preview = {
-  file: File
-  url: string
+function isSameFile(a: File, b: File) {
+  return (
+    a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
+  )
+}
+
+function ImagePreview({ file }: { file: File }) {
+  const imgRef = useRef<HTMLImageElement>(null)
+
+  useEffect(() => {
+    const url = URL.createObjectURL(file)
+
+    if (imgRef.current) {
+      imgRef.current.src = url
+    }
+
+    return () => {
+      URL.revokeObjectURL(url)
+    }
+  }, [file])
+
+  return (
+    <img
+      ref={imgRef}
+      alt={file.name}
+      className="size-20 shrink-0 bg-muted object-cover"
+    />
+  )
 }
 
 type FileInputProps = {
   name: string
-  files: File[]
+  images: DonationImage[]
   disabled?: boolean
   maxFiles?: number
-  onChange: (files: File[]) => void
+  onChange: (images: DonationImage[]) => void
 }
 
 export function FileInput({
   name,
-  files,
+  images,
   disabled = false,
   maxFiles,
   onChange,
 }: FileInputProps) {
-  const [previews, setPreviews] = useState<Preview[]>([])
   const [limitWarning, setLimitWarning] = useState(false)
   const [typeWarning, setTypeWarning] = useState(false)
 
-  useEffect(() => {
-    const nextPreviews = files.map((file) => ({
-      file,
-      url: URL.createObjectURL(file),
-    }))
+  const [prevCount, setPrevCount] = useState(images.length)
 
-    setPreviews(nextPreviews)
+  if (images.length !== prevCount) {
+    setPrevCount(images.length)
 
-    if (files.length === 0) {
+    if (images.length === 0) {
       setLimitWarning(false)
       setTypeWarning(false)
     }
-
-    return () => {
-      nextPreviews.forEach(({ url }) => {
-        URL.revokeObjectURL(url)
-      })
-    }
-  }, [files])
+  }
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const allSelected = Array.from(e.target.files ?? [])
@@ -68,18 +84,12 @@ export function FileInput({
 
     setTypeWarning(selectedFiles.length < allSelected.length)
 
-    const newFiles = selectedFiles.filter(
-      (selected) =>
-        !files.some(
-          (file) =>
-            file.name === selected.name &&
-            file.size === selected.size &&
-            file.lastModified === selected.lastModified,
-        ),
-    )
+    const newImages = selectedFiles
+      .filter((selected) => !images.some(({ file }) => isSameFile(file, selected)))
+      .map((file) => ({ file, title: '' }))
 
-    if (newFiles.length > 0) {
-      const combined = [...files, ...newFiles]
+    if (newImages.length > 0) {
+      const combined = [...images, ...newImages]
       const exceeded = maxFiles !== undefined && combined.length > maxFiles
 
       setLimitWarning(exceeded)
@@ -89,13 +99,19 @@ export function FileInput({
     e.target.value = ''
   }
 
-  function removeFile(index: number) {
+  function removeImage(index: number) {
     setLimitWarning(false)
     setTypeWarning(false)
-    onChange(files.filter((_, i) => i !== index))
+    onChange(images.filter((_, i) => i !== index))
   }
 
-  const full = maxFiles !== undefined && files.length >= maxFiles
+  function updateTitle(index: number, title: string) {
+    onChange(
+      images.map((image, i) => (i === index ? { ...image, title } : image)),
+    )
+  }
+
+  const full = maxFiles !== undefined && images.length >= maxFiles
   const inputDisabled = disabled || full
 
   return (
@@ -125,15 +141,15 @@ export function FileInput({
         <span className="tracking-widest text-primary uppercase">
           {full
             ? 'Limite atingido'
-            : files.length > 0
+            : images.length > 0
               ? 'Adicionar imagens'
               : 'Anexar ao acervo'}
         </span>
 
         <span className="font-inter text-sm text-muted-foreground">
-          {files.length > 0
-            ? `${files.length}${maxFiles !== undefined ? ` de ${maxFiles}` : ''} ${
-                files.length === 1
+          {images.length > 0
+            ? `${images.length}${maxFiles !== undefined ? ` de ${maxFiles}` : ''} ${
+                images.length === 1
                   ? 'imagem escolhida'
                   : 'imagens escolhidas'
               }`
@@ -161,24 +177,48 @@ export function FileInput({
         </p>
       )}
 
-      {previews.length > 0 && (
-        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-          {previews.map((preview, index) => (
-            <li key={preview.url} className="relative">
-              <img
-                src={preview.url}
-                alt={preview.file.name}
-                className="aspect-square w-full object-cover"
+      {images.length > 0 && (
+        <ul className="flex flex-col gap-3">
+          {images.map((image, index) => (
+            <li
+              key={`${image.file.name}-${image.file.size}-${image.file.lastModified}`}
+              className="flex items-center gap-3"
+            >
+              <ImagePreview file={image.file} />
+
+              <input
+                type="text"
+                placeholder="Nome da obra (opcional)"
+                aria-label={`Nome da obra para ${image.file.name}`}
+                value={image.title}
+                onChange={(e) => updateTitle(index, e.target.value)}
+                disabled={disabled}
+                className="min-w-0 flex-1 border-b py-2 font-inter focus:border-primary focus:outline-none disabled:opacity-60"
               />
 
               <button
                 type="button"
-                onClick={() => removeFile(index)}
+                onClick={() => removeImage(index)}
                 disabled={disabled}
-                aria-label={`Remover ${preview.file.name}`}
-                className="absolute top-1 right-1 bg-foreground/70 px-2 text-background disabled:cursor-not-allowed disabled:opacity-50"
+                aria-label={`Remover ${image.file.name}`}
+                className="shrink-0 p-2 text-muted-foreground transition-colors hover:text-red-700 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
-                ×
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-5"
+                >
+                  <path d="M3 6h18" />
+                  <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M10 11v6" />
+                  <path d="M14 11v6" />
+                </svg>
               </button>
             </li>
           ))}
