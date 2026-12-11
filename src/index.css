@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'IBM Plex Mono', monospace;
+  --font-inter: 'Inter Tight Variable', sans-serif;
+  --color-foreground: oklch(0.18 0.01 260);
+  --color-background: oklch(0.93 0.012 85);
+  --color-muted-foreground: oklch(45% 0.02 260);
+  --color-card: oklch(96% 0.008 85);
+  --container-prose: 27rem;
+  --color-primary: oklch(42% 0.13 255);
+  --color-primary-foreground: oklch(0.93 0.012 85);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply overflow-x-hidden text-xs text-foreground bg-background;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-muted-foreground);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible:not(input, textarea, select) {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+  }
+}
+
+@utility paper-grain {
+  background-image: radial-gradient(
+    oklch(0.18 0.01 260 / 6%) 1px,
+    transparent 1px
+  );
+  background-size: 3px 3px;
+}
+
+@utility brush-texture {
+  position: relative;
+  isolation: isolate;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('./assets/brush-texture.png');
+    background-size: cover;
+    
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: -1
+  }
+}
