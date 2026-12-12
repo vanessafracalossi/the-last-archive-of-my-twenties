@@ -43,11 +43,11 @@ export async function sendDonation({
     throw new Error('URL do acervo não configurada.')
   }
 
-  const files = await Promise.all(
+  const encodedImages = await Promise.all(
     images.map(async ({ file, title }) => ({
       name: file.name,
+      title: title.trim(),
       type: file.type,
-      title,
       base64: await toBase64(file),
     })),
   )
@@ -59,7 +59,7 @@ export async function sendDonation({
     },
     body: JSON.stringify({
       donor,
-      files,
+      images: encodedImages,
     }),
   })
 

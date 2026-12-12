@@ -114,6 +114,7 @@ export function RsvpForm() {
           className="w-full border-b py-3 text-lg font-inter focus:outline-none focus:border-primary disabled:opacity-60"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          maxLength={150}
           disabled={loading}
           required
         />

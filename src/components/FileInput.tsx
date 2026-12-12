@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { DonationImage } from '../services/archive.service'
 
-const ACCEPTED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.svg', '.webp']
+const ACCEPTED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp']
 const ACCEPTED_TYPES = [
   'image/jpeg',
   'image/png',
-  'image/svg+xml',
   'image/webp',
 ]
 
@@ -49,11 +48,19 @@ function ImagePreview({ file }: { file: File }) {
   )
 }
 
+function formatFileSize(bytes: number) {
+  const megabytes = bytes / (1024 * 1024)
+
+  return `${Number.isInteger(megabytes) ? megabytes : megabytes.toFixed(1)}MB`
+}
+
 type FileInputProps = {
   name: string
   images: DonationImage[]
   disabled?: boolean
   maxFiles?: number
+  maxFileSize?: number
+  maxTitleLength?: number
   onChange: (images: DonationImage[]) => void
 }
 
@@ -62,10 +69,13 @@ export function FileInput({
   images,
   disabled = false,
   maxFiles,
+  maxFileSize,
+  maxTitleLength,
   onChange,
 }: FileInputProps) {
   const [limitWarning, setLimitWarning] = useState(false)
   const [typeWarning, setTypeWarning] = useState(false)
+  const [sizeWarning, setSizeWarning] = useState(false)
 
   const [prevCount, setPrevCount] = useState(images.length)
 
@@ -75,14 +85,20 @@ export function FileInput({
     if (images.length === 0) {
       setLimitWarning(false)
       setTypeWarning(false)
+      setSizeWarning(false)
     }
   }
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const allSelected = Array.from(e.target.files ?? [])
-    const selectedFiles = allSelected.filter(isAcceptedFile)
+    const acceptedTypeFiles = allSelected.filter(isAcceptedFile)
+    const selectedFiles =
+      maxFileSize !== undefined
+        ? acceptedTypeFiles.filter((file) => file.size <= maxFileSize)
+        : acceptedTypeFiles
 
-    setTypeWarning(selectedFiles.length < allSelected.length)
+    setTypeWarning(acceptedTypeFiles.length < allSelected.length)
+    setSizeWarning(selectedFiles.length < acceptedTypeFiles.length)
 
     const newImages = selectedFiles
       .filter((selected) => !images.some(({ file }) => isSameFile(file, selected)))
@@ -102,6 +118,7 @@ export function FileInput({
   function removeImage(index: number) {
     setLimitWarning(false)
     setTypeWarning(false)
+    setSizeWarning(false)
     onChange(images.filter((_, i) => i !== index))
   }
 
@@ -159,14 +176,23 @@ export function FileInput({
         </span>
 
         <span className="font-inter text-xs text-muted-foreground">
-          Formatos aceitos: JPG, JPEG, PNG, SVG e WEBP
+          Formatos aceitos: JPG, JPEG, PNG e WEBP
+          {maxFileSize !== undefined &&
+            ` · Tamanho máximo: ${formatFileSize(maxFileSize)} por imagem`}
         </span>
       </label>
 
       {typeWarning && (
         <p role="alert" className="font-inter text-sm text-destructive">
-          Apenas imagens JPG, JPEG, PNG, SVG ou WEBP são aceitas. Os outros
+          Apenas imagens JPG, JPEG, PNG e WEBP são aceitas. Os outros
           arquivos foram ignorados.
+        </p>
+      )}
+
+      {sizeWarning && maxFileSize !== undefined && (
+        <p role="alert" className="font-inter text-sm text-destructive">
+          Cada imagem pode ter no máximo {formatFileSize(maxFileSize)}. As
+          imagens maiores foram ignoradas.
         </p>
       )}
 
@@ -192,6 +218,7 @@ export function FileInput({
                 aria-label={`Nome da obra para ${image.file.name}`}
                 value={image.title}
                 onChange={(e) => updateTitle(index, e.target.value)}
+                maxLength={maxTitleLength}
                 disabled={disabled}
                 className="min-w-0 flex-1 border-b py-2 font-inter focus:border-primary focus:outline-none disabled:opacity-60"
               />

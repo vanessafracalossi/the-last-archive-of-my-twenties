@@ -4,6 +4,9 @@ import { FileInput } from './FileInput'
 import { sendDonation } from '../services/archive.service'
 import type { DonationImage } from '../services/archive.service'
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024
+const MAX_TEXT_LENGTH = 150
+
 type Feedback = {
   type: 'success' | 'error'
   message: string
@@ -92,6 +95,7 @@ export function DonationForm() {
           className="w-full border-b py-3 focus:outline-none focus:border-primary text-lg font-inter disabled:opacity-60"
           value={donor}
           onChange={(e) => setDonor(e.target.value)}
+          maxLength={MAX_TEXT_LENGTH}
           disabled={loading}
           required
         />
@@ -101,6 +105,8 @@ export function DonationForm() {
         name="images"
         images={images}
         maxFiles={5}
+        maxFileSize={MAX_FILE_SIZE}
+        maxTitleLength={MAX_TEXT_LENGTH}
         onChange={handleImagesChange}
         disabled={loading}
       />
