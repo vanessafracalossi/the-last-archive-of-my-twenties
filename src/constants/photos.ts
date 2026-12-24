@@ -56,8 +56,8 @@ export const HOME_PHOTOS: Photo[] = [
  * de preferência WebP) e atualize o `alt`.
  */
 export const GALLERY_PHOTOS: Photo[] = [
-  { src: photo014, alt: 'Sorrindo de aparelho nos dentes' },
-  { src: photo015, alt: 'Criança sorrindo, de cabelo comprido' },
+  { src: photo014, alt: 'Criança sorrindo, de cabelo comprido' },
+  { src: photo015, alt: 'Sorrindo de aparelho nos dentes' },
   {
     src: photo016,
     alt: 'Selfie sorrindo, de óculos e tiara com corações de pelúcia',

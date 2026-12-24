@@ -11,17 +11,29 @@
   --color-primary: oklch(42% 0.13 255);
   --color-primary-foreground: oklch(0.93 0.012 85);
   --color-destructive: #a0523d;
+}
 
-  --animate-slide-in: slide-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+/*
+ * Entrada das fotos vindo de fora da tela (ver DriftGroup e useScrollDrift).
+ * --side é -1 (vem da esquerda) ou 1 (vem da direita). Enquanto o grupo está
+ * "pending", as fotos esperam fora da tela; em "active", deslizam para o lugar.
+ */
+@keyframes slide-in {
+  from {
+    transform: translateX(calc(var(--side, -1) * 100vw));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
 
-  /* --side é -1 (vem da esquerda) ou 1 (vem da direita); ver useScrollDrift. */
-  @keyframes slide-in {
-    from {
-      transform: translateX(calc(var(--side, -1) * 100vw));
-    }
-    to {
-      transform: translateX(0);
-    }
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter='pending'] [data-drift] {
+    transform: translateX(calc(var(--side, -1) * 100vw));
+  }
+
+  [data-enter='active'] [data-drift] {
+    animation: slide-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 

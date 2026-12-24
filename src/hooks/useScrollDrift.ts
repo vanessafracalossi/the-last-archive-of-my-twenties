@@ -8,18 +8,30 @@ export const DRIFT_SELECTOR = '[data-drift]'
 const REFERENCE_WIDTH = 1000
 
 /**
+ * Onde as fotos ficam paradas:
+ * - `top`: com a página no topo; elas se afastam conforme a página desce.
+ * - `center`: enquanto o container cabe inteiro na tela; elas só se afastam
+ *   quando ele começa a sair de cena, para cima ou para baixo.
+ */
+export type DriftRest = 'top' | 'center'
+
+/**
  * Prepara o movimento lateral das fotos dentro do container:
  *
  * - define `--side` em cada foto: -1 se ela está na metade esquerda do
  *   container, 1 se está na direita (as do centro alternam). A animação de
  *   entrada e o deslocamento na rolagem usam esse lado;
- * - atualiza `--scroll` no container com quantos pixels a página rolou,
- *   limitado à altura do container e proporcional à largura da tela, uma
- *   vez por frame.
+ * - atualiza `--scroll` no container com a distância (px) da posição de
+ *   repouso, proporcional à largura da tela, uma vez por frame.
  *
  * Com "reduzir movimento" ativado, a rolagem não move as fotos.
  */
-export function useScrollDrift(containerRef: RefObject<HTMLElement | null>) {
+export function useScrollDrift(
+  containerRef: RefObject<HTMLElement | null>,
+  rest: DriftRest = 'top',
+  /** Multiplica o deslocamento (1 = normal, 0.5 = metade). */
+  strength = 1,
+) {
   useLayoutEffect(() => {
     const container = containerRef.current
     if (!container) return
@@ -51,32 +63,51 @@ export function useScrollDrift(containerRef: RefObject<HTMLElement | null>) {
       })
     }
 
+    function distanceFromRest() {
+      if (!container) return 0
+      const box = container.getBoundingClientRect()
+      const top = box.top + window.scrollY
+
+      if (rest === 'top') {
+        return Math.min(window.scrollY, top + box.height)
+      }
+
+      const centered = top + box.height / 2 - window.innerHeight / 2
+      // Zona parada: enquanto o container cabe inteiro na tela, nada se move.
+      const deadZone = Math.max(0, (window.innerHeight - box.height) / 2)
+      const limit = window.innerHeight / 2 + box.height / 2 - deadZone
+      const distance = Math.abs(window.scrollY - centered) - deadZone
+
+      return Math.min(Math.max(distance, 0), limit)
+    }
+
     let frame = 0
 
     function updateScroll() {
       frame = 0
       if (!container) return
-      const limit = container.offsetTop + container.offsetHeight
       // Em telas estreitas as fotos são menores; o deslocamento diminui na
       // mesma proporção para elas não saírem da tela cedo demais.
       const scale = Math.min(window.innerWidth / REFERENCE_WIDTH, 1)
-      const scrolled = Math.min(window.scrollY, limit) * scale
 
-      container.style.setProperty('--scroll', String(scrolled))
+      container.style.setProperty(
+        '--scroll',
+        String(distanceFromRest() * scale * strength),
+      )
     }
 
     function handleScroll() {
       if (!frame) frame = requestAnimationFrame(updateScroll)
     }
 
-    const reduceMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
-
     function handleResize() {
       assignSides()
       handleScroll()
     }
+
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
 
     assignSides()
     window.addEventListener('resize', handleResize)
@@ -91,5 +122,5 @@ export function useScrollDrift(containerRef: RefObject<HTMLElement | null>) {
       window.removeEventListener('scroll', handleScroll)
       cancelAnimationFrame(frame)
     }
-  }, [containerRef])
+  }, [containerRef, rest, strength])
 }

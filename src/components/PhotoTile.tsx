@@ -47,7 +47,8 @@ type PhotoTileProps = {
   desktopOnly?: boolean
   /**
    * Atraso (ms) da animação de entrada. Sem valor, o quadro aparece sem
-   * animação. Quem prefere movimento reduzido também não vê a animação.
+   * animação. A animação só acontece dentro de um DriftGroup, e quem prefere
+   * movimento reduzido não a vê.
    */
   enterDelay?: number
   /**
@@ -70,7 +71,6 @@ export function PhotoTile({
   const className = [
     desktopOnly ? 'hidden lg:flex' : 'flex',
     'flex-col gap-1',
-    animated && 'motion-safe:animate-slide-in',
     drifting && 'scroll-drift',
   ]
     .filter(Boolean)

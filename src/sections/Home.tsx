@@ -1,29 +1,18 @@
-import { useRef } from 'react'
 import { Container } from '../components/Container'
+import { DriftGroup } from '../components/DriftGroup'
 import { Eyebrow } from '../components/Eyebrow'
 import { PhotoTile } from '../components/PhotoTile'
 import { EVENT } from '../constants/event'
 import { HOME_PHOTOS } from '../constants/photos'
-import { useScrollDrift } from '../hooks/useScrollDrift'
 import {
   formatDottedDate,
   formatHour,
   formatWeekday,
 } from '../utils/formatDate'
+import { driftFor, enterDelayFor } from '../utils/motion'
 
 /** No celular (3 colunas) a grade comporta 12 fotos; a 13ª é só do desktop. */
 const MOBILE_PHOTO_COUNT = 12
-
-/** Intervalo (ms) entre a entrada de uma foto e a seguinte. */
-const PHOTO_STAGGER = 70
-
-/**
- * Velocidade de cada foto na rolagem (px por px rolado). Variar entre as
- * fotos dá a sensação de profundidade.
- */
-function driftFor(index: number) {
-  return 0.15 + (index % 4) * 0.07
-}
 
 /*
  * Grade de 3 colunas no celular e 5 no desktop. Os blocos de texto têm
@@ -39,11 +28,8 @@ function driftFor(index: number) {
  *   A  A  12         T = título, S = sobre, A = abertura
  */
 export function Home() {
-  const gridRef = useRef<HTMLDivElement>(null)
-  useScrollDrift(gridRef)
-
   return (
-    <div ref={gridRef}>
+    <DriftGroup enter="load" rest="top">
       <Container className="mb-12 mt-5 grid grid-cols-3 gap-2 sm:mb-16 sm:gap-3 md:mt-9 lg:grid-cols-5">
         <div className="col-span-2 col-start-1 row-start-2 flex flex-col justify-center gap-1 lg:col-span-3 lg:col-start-2 lg:row-start-2">
           <Eyebrow>
@@ -84,12 +70,12 @@ export function Home() {
             key={index}
             photo={photo}
             index={index}
-            enterDelay={index * PHOTO_STAGGER}
+            enterDelay={enterDelayFor(index)}
             drift={driftFor(index)}
             desktopOnly={index >= MOBILE_PHOTO_COUNT}
           />
         ))}
       </Container>
-    </div>
+    </DriftGroup>
   )
 }
