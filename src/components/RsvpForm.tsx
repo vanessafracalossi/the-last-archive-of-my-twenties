@@ -13,11 +13,6 @@ const ATTENDANCE_OPTIONS: Option<YesNo>[] = [
   { label: 'Não poderei ir', value: 'nao' },
 ]
 
-const CHILDREN_OPTIONS: Option<YesNo>[] = [
-  { label: 'Sim', value: 'sim' },
-  { label: 'Não', value: 'nao' },
-]
-
 const SUCCESS_FEEDBACK: Record<YesNo, Feedback> = {
   sim: {
     type: 'success',
@@ -41,27 +36,13 @@ const ERROR_FEEDBACK: Feedback = {
 export function RsvpForm() {
   const [name, setName] = useState('')
   const [attendance, setAttendance] = useState<YesNo | ''>('')
-  const [children, setChildren] = useState<YesNo | ''>('')
   const { loading, feedback, submit } = useAsyncSubmit()
 
-  const needsChildren = attendance === 'sim'
-  const validForm =
-    name.trim() !== '' &&
-    attendance !== '' &&
-    (!needsChildren || children !== '')
+  const validForm = name.trim() !== '' && attendance !== ''
 
   function resetForm() {
     setName('')
     setAttendance('')
-    setChildren('')
-  }
-
-  function handleAttendanceChange(value: YesNo) {
-    setAttendance(value)
-
-    if (value !== 'sim') {
-      setChildren('')
-    }
   }
 
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
@@ -71,7 +52,7 @@ export function RsvpForm() {
     if (!validForm) return
 
     submit(async () => {
-      await sendRsvp({ name, attendance, children })
+      await sendRsvp({ name, attendance })
       resetForm()
       return SUCCESS_FEEDBACK[attendance]
     }, ERROR_FEEDBACK)
@@ -105,28 +86,11 @@ export function RsvpForm() {
           name="attendance"
           options={ATTENDANCE_OPTIONS}
           value={attendance}
-          onChange={handleAttendanceChange}
+          onChange={setAttendance}
           disabled={loading}
           required
         />
       </fieldset>
-
-      {needsChildren && (
-        <fieldset className="flex flex-col">
-          <legend className="mb-4 uppercase tracking-widest">
-            Vai levar criança?
-          </legend>
-
-          <RadioGroup
-            name="children"
-            options={CHILDREN_OPTIONS}
-            value={children}
-            onChange={setChildren}
-            disabled={loading}
-            required
-          />
-        </fieldset>
-      )}
 
       <SubmitButton
         loading={loading}

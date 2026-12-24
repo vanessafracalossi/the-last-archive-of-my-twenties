@@ -11,6 +11,18 @@
   --color-primary: oklch(42% 0.13 255);
   --color-primary-foreground: oklch(0.93 0.012 85);
   --color-destructive: #a0523d;
+
+  --animate-slide-in: slide-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  /* --side é -1 (vem da esquerda) ou 1 (vem da direita); ver useScrollDrift. */
+  @keyframes slide-in {
+    from {
+      transform: translateX(calc(var(--side, -1) * 100vw));
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
 }
 
 @layer base {
@@ -44,27 +56,20 @@
   }
 }
 
+/*
+ * Deslocamento lateral ligado à rolagem. Usa a propriedade `translate`
+ * (e não `transform`) para somar com a animação de entrada sem conflito.
+ * --scroll vem de useScrollDrift; --drift é a velocidade de cada quadro.
+ */
+@utility scroll-drift {
+  translate: calc(var(--side, -1) * var(--drift, 0) * var(--scroll, 0) * 1px) 0;
+  will-change: translate;
+}
+
 @utility paper-grain {
   background-image: radial-gradient(
     oklch(0.18 0.01 260 / 6%) 1px,
     transparent 1px
   );
   background-size: 3px 3px;
-}
-
-@utility brush-texture {
-  position: relative;
-  isolation: isolate;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: url('./assets/brush-texture.webp');
-    background-size: cover;
-
-    mix-blend-mode: multiply;
-    pointer-events: none;
-    z-index: -1;
-  }
 }

@@ -1,6 +1,7 @@
 import { Container } from '../components/Container'
 import { Detail } from '../components/Detail'
 import { RsvpForm } from '../components/RsvpForm'
+import { SectionLabel } from '../components/SectionLabel'
 import { SectionTitle } from '../components/SectionTitle'
 
 export function Attendance() {
@@ -11,9 +12,7 @@ export function Attendance() {
       className="grid scroll-mt-4 grid-cols-1 gap-8 pt-12 md:grid-cols-2 md:gap-10"
     >
       <div className="flex max-w-prose flex-col gap-4">
-        <span className="uppercase text-muted-foreground">
-          Confirmação de presença
-        </span>
+        <SectionLabel>03 · Confirmação de presença</SectionLabel>
         <SectionTitle>Assine o livro de visitantes</SectionTitle>
         <Detail>
           Conte se você vem para a abertura, assim a curadoria prepara comida e

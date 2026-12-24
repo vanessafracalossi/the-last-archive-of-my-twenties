@@ -6,7 +6,7 @@ Website da exposição individual criada para celebrar os 30 anos da artista Van
 
 A página é organizada nas seguintes seções, nesta ordem:
 
-- **Abertura:** apresentação da mostra com data, horário e cidade.
+- **Abertura:** grade de fotos com o título da mostra, uma breve apresentação e a data de abertura. As fotos são configuradas em `src/constants/photos.ts`.
 - **Roteiro:** salas e experiências disponíveis durante a exposição.
 - **Serviço:** local, horário e orientações para os convidados.
 - **Confirmação de presença:** formulário de RSVP.
@@ -84,7 +84,7 @@ export const EVENT = {
   host: 'Vanessa / 30',
   date: new Date('2027-02-27T17:00:00-03:00'),
   timeZone: 'America/Sao_Paulo',
-  city: 'Franca',
+  entry: 'Entrada franca',
   address: 'Endereço a confirmar',
 }
 ```

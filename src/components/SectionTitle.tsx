@@ -1,8 +1,12 @@
 import type { PropsWithChildren } from 'react'
 
-export function SectionTitle({ children }: PropsWithChildren) {
+type SectionTitleProps = PropsWithChildren<{
+  id?: string
+}>
+
+export function SectionTitle({ id, children }: SectionTitleProps) {
   return (
-    <h2 className="font-inter text-5xl font-medium leading-tight">
+    <h2 id={id} className="font-inter text-2xl font-medium sm:text-3xl">
       {children}
     </h2>
   )

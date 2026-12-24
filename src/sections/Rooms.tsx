@@ -1,53 +1,57 @@
 import { Container } from '../components/Container'
+import { SectionLabel } from '../components/SectionLabel'
 import { SectionTitle } from '../components/SectionTitle'
 
 const ROOMS = [
   {
     title: 'Arquivo fotográfico',
-    text: 'Trinta anos de história documentados através de retratos, paisagens e fragmentos do cotidiano.',
+    text: 'Trinta anos de história em retratos e fragmentos do cotidiano.',
   },
   {
     title: 'Estúdio aberto',
-    text: 'Um cantinho para você virar parte do acervo. Pose à vontade (a curadoria não é garantida).',
+    text: 'Um cantinho para você virar parte do acervo.',
   },
   {
     title: 'Pintura colaborativa',
-    text: 'Uma tela em branco esperando cada convidado. Ao fim da noite, a obra que encerra a década.',
+    text: 'Uma tela em branco esperando a contribuição de cada visitante.',
   },
   {
-    title: 'Café da galeria',
+    title: 'Lounge da galeria',
     text: 'Comidinhas e bebidas não alcoólicas por conta da casa.',
   },
 ]
+
+function padNumber(value: number) {
+  return String(value).padStart(2, '0')
+}
 
 export function Rooms() {
   return (
     <section
       id="rooms"
-      className="scroll-mt-4 border-y bg-card py-6 font-inter sm:py-10"
+      aria-labelledby="rooms-title"
+      className="scroll-mt-4 border-t py-10 font-inter sm:py-14"
     >
-      <Container className="flex flex-col gap-6 py-6 sm:py-9">
-        <div className="flex items-end justify-between gap-4">
-          <SectionTitle>Roteiro da exposição</SectionTitle>
-          <span className="hidden shrink-0 uppercase text-muted-foreground lg:block">
-            {ROOMS.length} salas
-          </span>
-        </div>
+      <Container className="flex flex-col gap-6">
+        <SectionLabel>01 · Programação</SectionLabel>
+        <SectionTitle id="rooms-title">Roteiro da exposição</SectionTitle>
 
-        <div className="grid grid-cols-1 divide-y sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-          {ROOMS.map((item, index) => (
-            <div
-              key={item.title}
-              className="flex flex-1 flex-col gap-1 bg-background p-5 sm:p-7"
-            >
-              <span className="font-sans uppercase text-primary">
-                Sala {String(index + 1).padStart(2, '0')}
+        <ol className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+          {ROOMS.map((room, index) => (
+            <li key={room.title} className="flex flex-col border-t pt-5">
+              <span
+                aria-hidden="true"
+                className="text-2xl font-medium text-primary"
+              >
+                {padNumber(index + 1)}
               </span>
-              <h3 className="text-xl font-medium sm:text-2xl">{item.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{item.text}</p>
-            </div>
+              <h3 className="mt-3 text-base font-semibold">{room.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                {room.text}
+              </p>
+            </li>
           ))}
-        </div>
+        </ol>
       </Container>
     </section>
   )

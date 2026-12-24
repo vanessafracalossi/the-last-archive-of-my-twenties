@@ -24,7 +24,7 @@ function ImagePreview({ file }: { file: File }) {
     <img
       ref={imgRef}
       alt={file.name}
-      className="size-20 shrink-0 bg-muted object-cover"
+      className="size-20 shrink-0 bg-card object-cover"
     />
   )
 }

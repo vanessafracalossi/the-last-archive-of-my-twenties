@@ -1,6 +1,7 @@
 import { Container } from '../components/Container'
 import { Detail } from '../components/Detail'
 import { DonationForm } from '../components/DonationForm'
+import { SectionLabel } from '../components/SectionLabel'
 import { SectionTitle } from '../components/SectionTitle'
 
 export function Collection() {
@@ -12,7 +13,7 @@ export function Collection() {
     >
       <DonationForm />
       <div className="order-first flex max-w-prose flex-col gap-4 md:order-0">
-        <span className="uppercase text-muted-foreground">Chamada aberta</span>
+        <SectionLabel>04 · Chamada aberta</SectionLabel>
         <SectionTitle>Doe uma memória ao acervo</SectionTitle>
         <Detail>
           Tem alguma foto nossa guardada? Envie aqui, as obras doadas serão
