@@ -1,12 +1,14 @@
+import { Container } from '../components/Container'
 import { Detail } from '../components/Detail'
-import { SectionTitle } from '../components/SectionTitle'
 import { RsvpForm } from '../components/RsvpForm'
+import { SectionTitle } from '../components/SectionTitle'
 
 export function Attendance() {
   return (
-    <section
+    <Container
+      as="section"
       id="attendance"
-      className="mx-auto grid max-w-6xl scroll-mt-4 grid-cols-1 gap-8 px-4 pt-12 sm:px-6 md:grid-cols-2 md:gap-10"
+      className="grid scroll-mt-4 grid-cols-1 gap-8 pt-12 md:grid-cols-2 md:gap-10"
     >
       <div className="flex max-w-prose flex-col gap-4">
         <span className="uppercase text-muted-foreground">
@@ -19,6 +21,6 @@ export function Attendance() {
         </Detail>
       </div>
       <RsvpForm />
-    </section>
+    </Container>
   )
 }

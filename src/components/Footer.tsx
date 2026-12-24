@@ -1,6 +1,8 @@
+import { Container } from './Container'
+
 export function Footer() {
   return (
-    <footer className="mx-auto h-fit w-full max-w-6xl px-4 pb-6 sm:px-6 lg:px-8">
+    <Container as="footer" className="h-fit pb-6">
       <hr />
       <div className="flex flex-col py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
         <span>Record of Vanessa: 30</span>
@@ -8,6 +10,6 @@ export function Footer() {
           From the colors of time, life, memories, etc.
         </span>
       </div>
-    </footer>
+    </Container>
   )
 }

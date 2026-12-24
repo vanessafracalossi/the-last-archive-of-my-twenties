@@ -1,3 +1,6 @@
+import { EVENT } from '../constants/event'
+import { Container } from './Container'
+
 const NAV_ITEMS = [
   { label: 'Salas', href: '#rooms' },
   { label: 'Serviço', href: '#service' },
@@ -7,8 +10,8 @@ const NAV_ITEMS = [
 
 export function Header() {
   return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
-      <span className="uppercase">Vanessa / 30</span>
+    <Container as="header" className="flex items-center justify-between py-5">
+      <span className="uppercase">{EVENT.host}</span>
 
       <a
         href="#attendance"
@@ -21,13 +24,16 @@ export function Header() {
         <ul className="flex items-center gap-8">
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
-              <a className="block min-h-11 py-3 text-xs uppercase" href={item.href}>
+              <a
+                className="block min-h-11 py-3 text-xs uppercase"
+                href={item.href}
+              >
                 {item.label}
               </a>
             </li>
           ))}
         </ul>
       </nav>
-    </header>
+    </Container>
   )
 }

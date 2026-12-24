@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { SelectButton } from './SelectButton'
+import { useAsyncSubmit } from '../hooks/useAsyncSubmit'
 import { sendRsvp } from '../services/rsvp.service'
-import type { YesNo, Option } from '../types/common'
+import type { Feedback, Option, YesNo } from '../types/common'
+import { FormFeedback } from './form/FormFeedback'
+import { RadioGroup } from './form/RadioGroup'
+import { SubmitButton } from './form/SubmitButton'
+import { TextField } from './form/TextField'
 
 const ATTENDANCE_OPTIONS: Option<YesNo>[] = [
   { label: 'Vou, claro', value: 'sim' },
@@ -14,23 +18,37 @@ const CHILDREN_OPTIONS: Option<YesNo>[] = [
   { label: 'Não', value: 'nao' },
 ]
 
-type Feedback = {
-  type: 'success' | 'error'
-  title: string
-  message: string
+const SUCCESS_FEEDBACK: Record<YesNo, Feedback> = {
+  sim: {
+    type: 'success',
+    title: 'Presença registrada',
+    message: 'Seu nome está no livro de visitantes. Nos vemos na abertura!',
+  },
+  nao: {
+    type: 'success',
+    title: 'Resposta registrada',
+    message: 'Sentiremos sua falta na abertura. Obrigada por responder!',
+  },
+}
+
+const ERROR_FEEDBACK: Feedback = {
+  type: 'error',
+  title: 'Envio não confirmado',
+  message:
+    'Não foi possível confirmar sua resposta. Tente novamente mais tarde.',
 }
 
 export function RsvpForm() {
   const [name, setName] = useState('')
   const [attendance, setAttendance] = useState<YesNo | ''>('')
   const [children, setChildren] = useState<YesNo | ''>('')
-  const [loading, setLoading] = useState(false)
-  const [feedback, setFeedback] = useState<Feedback | null>(null)
+  const { loading, feedback, submit } = useAsyncSubmit()
 
+  const needsChildren = attendance === 'sim'
   const validForm =
     name.trim() !== '' &&
     attendance !== '' &&
-    (attendance !== 'sim' || children !== '')
+    (!needsChildren || children !== '')
 
   function resetForm() {
     setName('')
@@ -38,7 +56,7 @@ export function RsvpForm() {
     setChildren('')
   }
 
-  function handleAttendanceChange(value: YesNo | '') {
+  function handleAttendanceChange(value: YesNo) {
     setAttendance(value)
 
     if (value !== 'sim') {
@@ -46,52 +64,22 @@ export function RsvpForm() {
     }
   }
 
-  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
 
-    if (!validForm || loading || !attendance) return
+    // validForm garante attendance !== '', e o TypeScript estreita o tipo.
+    if (!validForm) return
 
-    setLoading(true)
-    setFeedback(null)
-
-    try {
-      await sendRsvp({
-        nome: name.trim(),
-        presenca: attendance,
-        crianca: attendance === 'sim' ? children : '',
-      })
-
-      setFeedback(
-        attendance === 'sim'
-          ? {
-              type: 'success',
-              title: 'Presença registrada',
-              message: 'Seu nome está no livro de visitantes. Nos vemos na abertura!',
-            }
-          : {
-              type: 'success',
-              title: 'Resposta registrada',
-              message: 'Sentiremos sua falta na abertura. Obrigada por responder!',
-            },
-      )
-
+    submit(async () => {
+      await sendRsvp({ name, attendance, children })
       resetForm()
-    } catch (error) {
-      console.error(error)
-
-      setFeedback({
-        type: 'error',
-        title: 'Envio não confirmado',
-        message: 'Não foi possível confirmar sua resposta. Tente novamente mais tarde.',
-      })
-    } finally {
-      setLoading(false)
-    }
+      return SUCCESS_FEEDBACK[attendance]
+    }, ERROR_FEEDBACK)
   }
 
   return (
     <form
-      className="flex flex-col gap-6 border bg-card p-5 sm:p-8 sm:gap-8"
+      className="flex flex-col gap-6 border bg-card p-5 sm:gap-8 sm:p-8"
       onSubmit={handleSubmit}
       aria-busy={loading}
     >
@@ -99,33 +87,21 @@ export function RsvpForm() {
         Ficha de visitante · RSVP
       </span>
 
-      <div className="flex flex-col gap-1">
-        <label
-          htmlFor="name"
-          className="uppercase tracking-widest font-medium"
-        >
-          Nome do visitante
-        </label>
-
-        <input
-          id="name"
-          type="text"
-          placeholder="Seu nome"
-          className="w-full border-b py-3 text-lg font-inter focus:outline-none focus:border-primary disabled:opacity-60"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={150}
-          disabled={loading}
-          required
-        />
-      </div>
+      <TextField
+        label="Nome do visitante"
+        placeholder="Seu nome"
+        value={name}
+        onChange={setName}
+        disabled={loading}
+        required
+      />
 
       <fieldset className="flex flex-col">
         <legend className="mb-4 uppercase tracking-widest">
           Você vem à abertura?
         </legend>
 
-        <SelectButton
+        <RadioGroup
           name="attendance"
           options={ATTENDANCE_OPTIONS}
           value={attendance}
@@ -135,13 +111,13 @@ export function RsvpForm() {
         />
       </fieldset>
 
-      {attendance === 'sim' && (
+      {needsChildren && (
         <fieldset className="flex flex-col">
           <legend className="mb-4 uppercase tracking-widest">
             Vai levar criança?
           </legend>
 
-          <SelectButton
+          <RadioGroup
             name="children"
             options={CHILDREN_OPTIONS}
             value={children}
@@ -152,39 +128,15 @@ export function RsvpForm() {
         </fieldset>
       )}
 
-      <button
-        type="submit"
-        className="flex min-h-12 items-center justify-center gap-3 bg-primary p-4 text-sm uppercase tracking-widest text-primary-foreground disabled:cursor-not-allowed disabled:bg-primary/60"
-        disabled={!validForm || loading}
+      <SubmitButton
+        loading={loading}
+        loadingText="Registrando resposta..."
+        disabled={!validForm}
       >
-        {loading && (
-          <span
-            aria-hidden="true"
-            className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"
-          />
-        )}
+        Confirmar resposta
+      </SubmitButton>
 
-        {loading ? 'Registrando resposta...' : 'Confirmar resposta'}
-      </button>
-
-      {feedback && (
-        <div
-          role={feedback.type === 'error' ? 'alert' : 'status'}
-          className={`flex flex-col gap-2 border-l-2 p-4 ${
-            feedback.type === 'success'
-              ? 'border-primary bg-primary/5 text-primary'
-              : 'border-destructive bg-destructive/5 text-destructive'
-          }`}
-        >
-          <span className="uppercase tracking-widest font-medium text-sm">
-            {feedback.title}
-          </span>
-
-          <p className="font-inter text-sm">
-            {feedback.message}
-          </p>
-        </div>
-      )}
+      {feedback && <FormFeedback feedback={feedback} />}
     </form>
   )
 }

@@ -1,10 +1,8 @@
-type DetailProps = {
-  children: React.ReactNode
-}
+import type { PropsWithChildren } from 'react'
 
-export function Detail({ children }: DetailProps) {
+export function Detail({ children }: PropsWithChildren) {
   return (
-    <p className="max-w-prose font-inter leading-relaxed text-muted-foreground text-lg">
+    <p className="max-w-prose font-inter text-lg leading-relaxed text-muted-foreground">
       {children}
     </p>
   )

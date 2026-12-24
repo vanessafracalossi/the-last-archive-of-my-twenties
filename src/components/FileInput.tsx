@@ -1,58 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { ChangeEvent } from 'react'
-import type { DonationImage } from '../services/archive.service'
-
-const ACCEPTED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp']
-const ACCEPTED_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-]
-
-function isAcceptedFile(file: File) {
-  const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase()
-
-  return (
-    ACCEPTED_EXTENSIONS.includes(extension) &&
-    ACCEPTED_TYPES.includes(file.type)
-  )
-}
-
-function isSameFile(a: File, b: File) {
-  return (
-    a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
-  )
-}
-
-function ImagePreview({ file }: { file: File }) {
-  const imgRef = useRef<HTMLImageElement>(null)
-
-  useEffect(() => {
-    const url = URL.createObjectURL(file)
-
-    if (imgRef.current) {
-      imgRef.current.src = url
-    }
-
-    return () => {
-      URL.revokeObjectURL(url)
-    }
-  }, [file])
-
-  return (
-    <img
-      ref={imgRef}
-      alt={file.name}
-      className="size-20 shrink-0 bg-muted object-cover"
-    />
-  )
-}
-
-function formatFileSize(bytes: number) {
-  const megabytes = bytes / (1024 * 1024)
-
-  return `${Number.isInteger(megabytes) ? megabytes : megabytes.toFixed(1)}MB`
-}
+import type { DonationImage } from '../types/donation'
+import {
+  ACCEPTED_IMAGE_ATTRIBUTE,
+  ACCEPTED_IMAGE_LABEL,
+  NO_FILE_WARNINGS,
+  formatFileSize,
+  selectFiles,
+} from '../utils/files'
+import type { FileWarnings } from '../utils/files'
+import { ImageList } from './ImageList'
 
 type FileInputProps = {
   name: string
@@ -64,6 +21,30 @@ type FileInputProps = {
   onChange: (images: DonationImage[]) => void
 }
 
+function getHeading(count: number, full: boolean) {
+  if (full) return 'Limite atingido'
+  if (count > 0) return 'Adicionar imagens'
+  return 'Anexar ao acervo'
+}
+
+function getHint(count: number, maxFiles?: number) {
+  if (count === 0) {
+    return maxFiles !== undefined
+      ? `Clique para escolher até ${maxFiles} imagens`
+      : 'Clique para escolher uma ou mais imagens'
+  }
+
+  const total = maxFiles !== undefined ? ` de ${maxFiles}` : ''
+  const noun = count === 1 ? 'imagem escolhida' : 'imagens escolhidas'
+
+  return `${count}${total} ${noun}`
+}
+
+/**
+ * Seletor de imagens com prévia e título por imagem.
+ * Os avisos vivem aqui; para limpá-los num reset, o pai remonta o componente
+ * trocando sua `key`.
+ */
 export function FileInput({
   name,
   images,
@@ -73,52 +54,26 @@ export function FileInput({
   maxTitleLength,
   onChange,
 }: FileInputProps) {
-  const [limitWarning, setLimitWarning] = useState(false)
-  const [typeWarning, setTypeWarning] = useState(false)
-  const [sizeWarning, setSizeWarning] = useState(false)
-
-  const [prevCount, setPrevCount] = useState(images.length)
-
-  if (images.length !== prevCount) {
-    setPrevCount(images.length)
-
-    if (images.length === 0) {
-      setLimitWarning(false)
-      setTypeWarning(false)
-      setSizeWarning(false)
-    }
-  }
+  const [warnings, setWarnings] = useState<FileWarnings>(NO_FILE_WARNINGS)
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
-    const allSelected = Array.from(e.target.files ?? [])
-    const acceptedTypeFiles = allSelected.filter(isAcceptedFile)
-    const selectedFiles =
-      maxFileSize !== undefined
-        ? acceptedTypeFiles.filter((file) => file.size <= maxFileSize)
-        : acceptedTypeFiles
+    const { accepted, warnings } = selectFiles(
+      Array.from(e.target.files ?? []),
+      images.map(({ file }) => file),
+      { maxFiles, maxFileSize },
+    )
 
-    setTypeWarning(acceptedTypeFiles.length < allSelected.length)
-    setSizeWarning(selectedFiles.length < acceptedTypeFiles.length)
+    setWarnings(warnings)
 
-    const newImages = selectedFiles
-      .filter((selected) => !images.some(({ file }) => isSameFile(file, selected)))
-      .map((file) => ({ file, title: '' }))
-
-    if (newImages.length > 0) {
-      const combined = [...images, ...newImages]
-      const exceeded = maxFiles !== undefined && combined.length > maxFiles
-
-      setLimitWarning(exceeded)
-      onChange(exceeded ? combined.slice(0, maxFiles) : combined)
+    if (accepted.length > 0) {
+      onChange([...images, ...accepted.map((file) => ({ file, title: '' }))])
     }
 
     e.target.value = ''
   }
 
   function removeImage(index: number) {
-    setLimitWarning(false)
-    setTypeWarning(false)
-    setSizeWarning(false)
+    setWarnings(NO_FILE_WARNINGS)
     onChange(images.filter((_, i) => i !== index))
   }
 
@@ -149,107 +104,56 @@ export function FileInput({
           type="file"
           name={name}
           multiple
-          accept={[...ACCEPTED_EXTENSIONS, ...ACCEPTED_TYPES].join(',')}
+          accept={ACCEPTED_IMAGE_ATTRIBUTE}
           disabled={inputDisabled}
           onChange={handleChange}
           className="sr-only"
         />
 
-        <span className="tracking-widest text-primary uppercase">
-          {full
-            ? 'Limite atingido'
-            : images.length > 0
-              ? 'Adicionar imagens'
-              : 'Anexar ao acervo'}
+        <span className="uppercase tracking-widest text-primary">
+          {getHeading(images.length, full)}
         </span>
 
         <span className="font-inter text-sm text-muted-foreground">
-          {images.length > 0
-            ? `${images.length}${maxFiles !== undefined ? ` de ${maxFiles}` : ''} ${
-                images.length === 1
-                  ? 'imagem escolhida'
-                  : 'imagens escolhidas'
-              }`
-            : maxFiles !== undefined
-              ? `Clique para escolher até ${maxFiles} imagens`
-              : 'Clique para escolher uma ou mais imagens'}
+          {getHint(images.length, maxFiles)}
         </span>
 
         <span className="font-inter text-xs text-muted-foreground">
-          Formatos aceitos: JPG, JPEG, PNG e WEBP
+          Formatos aceitos: {ACCEPTED_IMAGE_LABEL}
           {maxFileSize !== undefined &&
             ` · Tamanho máximo: ${formatFileSize(maxFileSize)} por imagem`}
         </span>
       </label>
 
-      {typeWarning && (
+      {warnings.type && (
         <p role="alert" className="font-inter text-sm text-destructive">
-          Apenas imagens JPG, JPEG, PNG e WEBP são aceitas. Os outros
-          arquivos foram ignorados.
+          Apenas imagens {ACCEPTED_IMAGE_LABEL} são aceitas. Os outros arquivos
+          foram ignorados.
         </p>
       )}
 
-      {sizeWarning && maxFileSize !== undefined && (
+      {warnings.size && maxFileSize !== undefined && (
         <p role="alert" className="font-inter text-sm text-destructive">
           Cada imagem pode ter no máximo {formatFileSize(maxFileSize)}. As
           imagens maiores foram ignoradas.
         </p>
       )}
 
-      {limitWarning && maxFiles !== undefined && (
+      {warnings.limit && maxFiles !== undefined && (
         <p role="alert" className="font-inter text-sm text-destructive">
-          Você pode enviar até {maxFiles} imagens por vez. As imagens
-          excedentes não foram adicionadas.
+          Você pode enviar até {maxFiles} imagens por vez. As imagens excedentes
+          não foram adicionadas.
         </p>
       )}
 
       {images.length > 0 && (
-        <ul className="flex flex-col gap-3">
-          {images.map((image, index) => (
-            <li
-              key={`${image.file.name}-${image.file.size}-${image.file.lastModified}`}
-              className="flex items-center gap-3"
-            >
-              <ImagePreview file={image.file} />
-
-              <input
-                type="text"
-                placeholder="Nome da obra (opcional)"
-                aria-label={`Nome da obra para ${image.file.name}`}
-                value={image.title}
-                onChange={(e) => updateTitle(index, e.target.value)}
-                maxLength={maxTitleLength}
-                disabled={disabled}
-                className="min-w-0 flex-1 border-b py-2 font-inter focus:border-primary focus:outline-none disabled:opacity-60"
-              />
-
-              <button
-                type="button"
-                onClick={() => removeImage(index)}
-                disabled={disabled}
-                aria-label={`Remover ${image.file.name}`}
-                className="shrink-0 p-2 text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="size-5"
-                >
-                  <path d="M3 6h18" />
-                  <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
-                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                  <path d="M10 11v6" />
-                  <path d="M14 11v6" />
-                </svg>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ImageList
+          images={images}
+          maxTitleLength={maxTitleLength}
+          disabled={disabled}
+          onTitleChange={updateTitle}
+          onRemove={removeImage}
+        />
       )}
     </div>
   )

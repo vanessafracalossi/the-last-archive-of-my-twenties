@@ -60,11 +60,11 @@
     content: '';
     position: absolute;
     inset: 0;
-    background-image: url('./assets/brush-texture.png');
+    background-image: url('./assets/brush-texture.webp');
     background-size: cover;
-    
+
     mix-blend-mode: multiply;
     pointer-events: none;
-    z-index: -1
+    z-index: -1;
   }
 }

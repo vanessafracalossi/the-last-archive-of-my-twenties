@@ -1,23 +1,22 @@
+import cover from '../assets/cover.webp'
+import { Container } from '../components/Container'
 import { Detail } from '../components/Detail'
-import cover from '../assets/cover.png'
-import { EVENT } from '../constants/event'
-import { formatShortDate, formatHour } from '../utils/formatDate'
 import { Eyebrow } from '../components/Eyebrow'
+import { EVENT } from '../constants/event'
+import { formatHour, formatShortDate } from '../utils/formatDate'
 
 const INFO_ITEMS = [
   { label: 'Data', data: formatShortDate(EVENT.date) },
   { label: 'Abertura', data: formatHour(EVENT.date) },
-  { label: 'Entrada', data: 'Franca' },
+  { label: 'Entrada', data: EVENT.city },
 ]
 
 export function Home() {
   return (
-    <div className="mx-auto mb-12 mt-5 flex max-w-6xl flex-col gap-8 px-4 sm:mb-16 sm:px-6 md:mt-9 md:flex-row md:items-center md:gap-9 lg:px-8">
+    <Container className="mb-12 mt-5 flex flex-col gap-8 sm:mb-16 md:mt-9 md:flex-row md:items-center md:gap-9">
       <div className="flex flex-1 flex-col gap-7">
-        <Eyebrow>
-          Exposição individual · Edição única
-        </Eyebrow>
-        <h1 className="text-6xl font-inter font-medium leading-[0.95] lg:text-8xl">
+        <Eyebrow>Exposição individual · Edição única</Eyebrow>
+        <h1 className="font-inter text-6xl font-medium leading-[0.95] lg:text-8xl">
           The last archive of my twenties
         </h1>
         <Detail>
@@ -41,6 +40,6 @@ export function Home() {
           className="w-full object-cover"
         />
       </div>
-    </div>
+    </Container>
   )
 }

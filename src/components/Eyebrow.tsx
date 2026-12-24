@@ -1,10 +1,8 @@
-type EyebrowProps = {
-  children: React.ReactNode
-}
+import type { PropsWithChildren } from 'react'
 
-export function Eyebrow({ children }: EyebrowProps) {
+export function Eyebrow({ children }: PropsWithChildren) {
   return (
-    <span className="text-xs uppercase text-muted-foreground tracking-wider">
+    <span className="text-xs uppercase tracking-wider text-muted-foreground">
       {children}
     </span>
   )

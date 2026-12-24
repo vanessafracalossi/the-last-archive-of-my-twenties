@@ -1,22 +1,22 @@
-import type { YesNo, Option } from '../types/common'
+import type { Option } from '../../types/common'
 
-type SelectButtonProps = {
+type RadioGroupProps<T extends string> = {
   name: string
-  options: Option<YesNo>[]
-  value: YesNo | ''
-  onChange: (value: YesNo | '') => void
+  options: Option<T>[]
+  value: T | ''
+  onChange: (value: T) => void
   required?: boolean
   disabled?: boolean
 }
 
-export function SelectButton({
+export function RadioGroup<T extends string>({
   name,
   options,
   value,
   onChange,
   required = false,
   disabled = false,
-}: SelectButtonProps) {
+}: RadioGroupProps<T>) {
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {options.map((option) => (

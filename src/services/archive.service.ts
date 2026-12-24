@@ -1,20 +1,5 @@
-const ARCHIVE_URL = import.meta.env.VITE_ARCHIVE_URL
-
-export type DonationImage = {
-  file: File
-  title: string
-}
-
-type Donation = {
-  donor: string
-  images: DonationImage[]
-}
-
-type DonationResponse = {
-  success: boolean
-  count?: number
-  message?: string
-}
+import type { Donation } from '../types/donation'
+import { postJson } from './http'
 
 function toBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -35,14 +20,7 @@ function toBase64(file: File): Promise<string> {
   })
 }
 
-export async function sendDonation({
-  donor,
-  images,
-}: Donation): Promise<DonationResponse> {
-  if (!ARCHIVE_URL) {
-    throw new Error('URL do acervo não configurada.')
-  }
-
+export async function sendDonation({ donor, images }: Donation): Promise<void> {
   const encodedImages = await Promise.all(
     images.map(async ({ file, title }) => ({
       name: file.name,
@@ -52,24 +30,9 @@ export async function sendDonation({
     })),
   )
 
-  const response = await fetch(ARCHIVE_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'text/plain;charset=UTF-8',
-    },
-    body: JSON.stringify({
-      donor,
-      images: encodedImages,
-    }),
-  })
-
-  const result: DonationResponse = await response.json()
-
-  if (!response.ok || result.success !== true) {
-    throw new Error(
-      result.message || 'Não foi possível registrar a doação.',
-    )
-  }
-
-  return result
+  await postJson(
+    import.meta.env.VITE_ARCHIVE_URL,
+    { donor: donor.trim(), images: encodedImages },
+    'Não foi possível registrar a doação.',
+  )
 }

@@ -1,3 +1,4 @@
+import { Container } from '../components/Container'
 import { SectionTitle } from '../components/SectionTitle'
 
 const ROOMS = [
@@ -21,14 +22,19 @@ const ROOMS = [
 
 export function Rooms() {
   return (
-    <section id="rooms" className="scroll-mt-4 border-y bg-card py-6 font-inter sm:py-10">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-9 lg:px-8">
+    <section
+      id="rooms"
+      className="scroll-mt-4 border-y bg-card py-6 font-inter sm:py-10"
+    >
+      <Container className="flex flex-col gap-6 py-6 sm:py-9">
         <div className="flex items-end justify-between gap-4">
           <SectionTitle>Roteiro da exposição</SectionTitle>
-          <span className="shrink-0 uppercase text-muted-foreground hidden lg:block">{ROOMS.length} salas</span>
+          <span className="hidden shrink-0 uppercase text-muted-foreground lg:block">
+            {ROOMS.length} salas
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x">
+        <div className="grid grid-cols-1 divide-y sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           {ROOMS.map((item, index) => (
             <div
               key={item.title}
@@ -42,7 +48,7 @@ export function Rooms() {
             </div>
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   )
 }
