@@ -29,7 +29,7 @@ const MOBILE_PHOTO_COUNT = 12
  */
 export function Home() {
   return (
-    <DriftGroup enter="load" rest="top">
+    <DriftGroup enter="load" rest="top" strength={0.5}>
       <Container className="mb-12 mt-5 grid grid-cols-3 gap-2 sm:mb-16 sm:gap-3 md:mt-9 lg:grid-cols-5">
         <div className="col-span-2 col-start-1 row-start-2 flex flex-col justify-center gap-1 lg:col-span-3 lg:col-start-2 lg:row-start-2">
           <Eyebrow>
